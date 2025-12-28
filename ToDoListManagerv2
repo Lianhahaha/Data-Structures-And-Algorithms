@@ -1,0 +1,224 @@
+/**
+ * ToDoListManagerv2: Final Project for Data Structures and Algorithms (DSA)
+ * 
+ * A menu-driven console application using ArrayList, HashMap, and PriorityQueue
+ * to manage Task objects. Implements searching and sorting algorithms for efficient
+ * data management and retrieval.
+ * 
+ * Course: Data Structures and Algorithms
+ */
+
+
+
+
+
+import java.util.*;
+
+class Task {
+    int id;
+    String title;
+    String description;
+    String priority; // "High", "Medium", "Low"
+    String dueDate;  // Format: YYYY-MM-DD
+
+    public Task(int id, String title, String description, String priority, String dueDate) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.priority = priority;
+        this.dueDate = dueDate;
+    }
+
+    @Override
+    public String toString() {
+        return "ID: " + id
+                + " | " + title
+                + " | Priority: " + priority
+                + " | Due: " + dueDate
+                + " | " + description;
+    }
+}
+
+public class ToDoListV2 {
+    static Scanner scanner = new Scanner(System.in);
+
+    static ArrayList<Task> tasks = new ArrayList<>();
+    static HashMap<Integer, Task> taskById = new HashMap<>();
+    static PriorityQueue<Task> priorityQueue = new PriorityQueue<>((a, b) -> getPriorityNum(b.priority) - getPriorityNum(a.priority));
+    static int nextId = 1;
+
+    private static int getPriorityNum(String priority) {
+        String p = priority.toLowerCase();
+        if (p.equals("high")) return 3;
+        if (p.equals("medium")) return 2;
+        if (p.equals("low")) return 1;
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        while (true) {
+            System.out.println("\n TO-DO LIST MANAGERv2 ");
+            System.out.println("1. Add Task");
+            System.out.println("2. View All Tasks");
+            System.out.println("3. View Tasks by Priority");
+            System.out.println("4. Find Task by ID");
+            System.out.println("5. Search Task by Keyword");
+            System.out.println("6. Edit Task");
+            System.out.println("7. Delete Task");
+            System.out.println("8. Sort by Due Date");
+            System.out.println("9. Exit");
+            System.out.print("Choose option: ");
+
+            int option;
+            try {
+                option = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Try again.");
+                continue;
+            }
+
+            switch (option) {
+                case 1: addTask(); break;
+                case 2: showAllTasks(); break;
+                case 3: showTasksByPriority(); break;
+                case 4: findById(); break;
+                case 5: searchByKeyword(); break;
+                case 6: editTask(); break;
+                case 7: deleteTask(); break;
+                case 8: sortByDueDate(); break;
+                case 9: System.out.println("Exiting..."); return;
+                default: System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    static void addTask() {
+        System.out.print("Title: ");
+        String title = scanner.nextLine();
+        System.out.print("Description: ");
+        String desc = scanner.nextLine();
+        System.out.print("Priority (High/Medium/Low): ");
+        String prio = scanner.nextLine();
+        System.out.print("Due date (YYYY-MM-DD): ");
+        String date = scanner.nextLine();
+
+        Task t = new Task(nextId, title, desc, prio, date);
+        tasks.add(t);
+        taskById.put(nextId, t);
+        priorityQueue.add(t);
+        System.out.println("Task added with ID: " + nextId);
+        nextId++;
+    }
+
+    static void showAllTasks() {
+        if (tasks.isEmpty()) {
+            System.out.println("No tasks added yet.");
+            return;
+        }
+        System.out.println("\nTasks:");
+        for (Task t : tasks) {
+            System.out.println(t);
+        }
+    }
+
+    static void showTasksByPriority() {
+        if (priorityQueue.isEmpty()) {
+            System.out.println("No tasks in the list.");
+            return;
+        }
+        System.out.println("\nTasks by Priority:");
+        PriorityQueue<Task> temp = new PriorityQueue<>(priorityQueue);
+        while (!temp.isEmpty()) {
+            System.out.println(temp.poll());
+        }
+    }
+
+    static void findById() {
+        System.out.print("Enter task ID: ");
+        int id;
+        try {
+            id = Integer.parseInt(scanner.nextLine());
+        } catch (NumberFormatException e) {
+            System.out.println("ID must be a number.");
+            return;
+        }
+        Task found = taskById.get(id);
+        if (found != null) {
+            System.out.println("Found: " + found);
+        } else {
+            System.out.println("Task ID not found.");
+        }
+    }
+
+    static void searchByKeyword() {
+        System.out.print("Keyword: ");
+        String keyword = scanner.nextLine().toLowerCase();
+        boolean got = false;
+        for (Task t : tasks) {
+            if (t.title.toLowerCase().contains(keyword) || t.description.toLowerCase().contains(keyword)) {
+                System.out.println(t);
+                got = true;
+            }
+        }
+        if (!got) System.out.println("No tasks with that keyword.");
+    }
+
+    static void editTask() {
+        System.out.print("Task ID to edit: ");
+        int id;
+        try {
+            id = Integer.parseInt(scanner.nextLine());
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number.");
+            return;
+        }
+        Task t = taskById.get(id);
+        if (t == null) {
+            System.out.println("Task not found.");
+            return;
+        }
+        tasks.remove(t);
+        priorityQueue.remove(t);
+
+        System.out.print("New title: ");
+        t.title = scanner.nextLine();
+        System.out.print("New description: ");
+        t.description = scanner.nextLine();
+        System.out.print("New priority (High/Medium/Low): ");
+        t.priority = scanner.nextLine();
+        System.out.print("New due date (YYYY-MM-DD): ");
+        t.dueDate = scanner.nextLine();
+
+        tasks.add(t);
+        priorityQueue.add(t);
+        System.out.println("Changes saved!");
+    }
+
+    static void deleteTask() {
+        System.out.print("Task ID to delete: ");
+        int id;
+        try {
+            id = Integer.parseInt(scanner.nextLine());
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number.");
+            return;
+        }
+        Task t = taskById.remove(id);
+        if (t == null) {
+            System.out.println("Task does not exist.");
+            return;
+        }
+        tasks.remove(t);
+        priorityQueue.remove(t);
+        System.out.println("Task deleted.");
+    }
+
+    static void sortByDueDate() {
+        tasks.sort(Comparator.comparing(task -> task.dueDate));
+        System.out.println("Sorted by date:");
+        showAllTasks();
+    }
+    
+    
+
+}
